@@ -1,0 +1,7 @@
+build/
+out/
+.vs/
+CMakeSettings.json
+*.user
+__pycache__/
+.ipynb_checkpoints/
