@@ -28,10 +28,10 @@ int main(int argc, char** argv) {
     const auto t0 = std::chrono::steady_clock::now();
     for (int k : ks) {
         long psr_fp = 0, dsr_fp = 0;
-        double sum_best_sr = 0.0;
+        std::vector<double> best_srs(reps);  // summed in order after the loop, so threads can't change it
 
         // each rep has its own stream from (seed, k, rep) -> thread count doesn't matter
-#pragma omp parallel for reduction(+ : psr_fp, dsr_fp, sum_best_sr) schedule(dynamic, 16)
+#pragma omp parallel for reduction(+ : psr_fp, dsr_fp) schedule(dynamic, 16)
         for (int rep = 0; rep < reps; ++rep) {
             auto rng = sre::make_rng(seed, static_cast<std::uint64_t>(k), static_cast<std::uint64_t>(rep));
 
@@ -47,8 +47,10 @@ int main(int argc, char** argv) {
             const int n = static_cast<int>(best.n);
             if (sre::psr(best_sr, 0.0, n, best.skew, best.kurt) > threshold) ++psr_fp;
             if (sre::dsr(best_sr, n, best.skew, best.kurt, k, sre::variance(srs)) > threshold) ++dsr_fp;
-            sum_best_sr += best_sr;
+            best_srs[rep] = best_sr;
         }
+        double sum_best_sr = 0.0;
+        for (double s : best_srs) sum_best_sr += s;
 
         const double psr_rate = static_cast<double>(psr_fp) / reps;
         const double dsr_rate = static_cast<double>(dsr_fp) / reps;

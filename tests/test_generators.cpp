@@ -56,13 +56,20 @@ TEST(NormalReturns, SharpeMatchesTarget) {
     EXPECT_NEAR(sre::sharpe_ratio(m), 0.1, Z * std::sqrt((1 + 0.005) / BIG));
 }
 
-TEST(StudentT, VarianceAndKurtosisMatchTheory) {
-    const double nu = 12.0;
+TEST(StudentT, MomentsMatchTheory) {
+    const double nu = 12.0, sd = 0.01, n = BIG;
     auto rng = sre::make_rng(7, 2);
-    const auto m = sre::compute_moments(sre::student_t_returns(BIG, 0.0, 0.01, nu, rng));
-    EXPECT_NEAR(m.stdev, 0.01, 0.01 * 0.005);           // within 0.5%
-    EXPECT_NEAR(m.kurt, 3.0 + 6.0 / (nu - 4.0), 0.1);   // theory: 3.75
-    EXPECT_NEAR(m.skew, 0.0, 0.05);
+    const auto m = sre::compute_moments(sre::student_t_returns(BIG, 0.0, sd, nu, rng));
+
+    // standardised t moments, m8 needs nu > 8
+    const double k = 3.0 + 6.0 / (nu - 4.0);
+    const double m6 = 15.0 * (nu - 2) * (nu - 2) / ((nu - 4) * (nu - 6));
+    const double m8 = 105.0 * std::pow(nu - 2, 3) / ((nu - 4) * (nu - 6) * (nu - 8));
+
+    EXPECT_NEAR(m.mean, 0.0, Z * sd / std::sqrt(n));
+    EXPECT_NEAR(m.stdev, sd, Z * sd * std::sqrt((k - 1) / (4 * n)));
+    EXPECT_NEAR(m.skew, 0.0, Z * std::sqrt((m6 - 6 * k + 9) / n));
+    EXPECT_NEAR(m.kurt, k, Z * std::sqrt((m8 - k * k - 4 * k * (m6 - k) + 4 * k * k * (k - 1)) / n));
 }
 
 TEST(StudentT, RejectsInfiniteKurtosis) {

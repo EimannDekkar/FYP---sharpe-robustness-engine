@@ -18,7 +18,8 @@ known, then measures how often each statistical test gets the answer wrong.
 | Deflated Sharpe Ratio | Done, tested |
 | Python reference implementation (cross-check) | Done |
 | Pilot experiment: best of K luck-only strategies | Done |
-| Skewed (mixture) generator, studentised bootstrap, full experiment grid | Planned (see proposal) |
+| Independent NumPy version of the pilot (`python/pilot_numpy.py`) | Done |
+| Skewed (mixture) generator, studentised bootstrap, Bonferroni correction, full experiment grid | Planned (see proposal) |
 
 ## Repository layout
 
